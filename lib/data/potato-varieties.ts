@@ -18,8 +18,8 @@ export const POTATO_VARIETIES: CropVariety[] = [
         maturityPeriodDays: 90,
         seedSize1BagsPerAcre: 16,
         seedSize2BagsPerAcre: 20,
-        seedSize1CostPerAcre: 48000.00,   // 16 bags × KSh 3,000 (most affordable/widely available)
-        seedSize2CostPerAcre: 60000.00,   // 20 bags × KSh 3,000
+        seedSize1CostPerAcre: 48000.00,   // 16 bags × KSh 4,500 (most affordable/widely available)
+        seedSize2CostPerAcre: 60000.00,   // 20 bags × KSh 4,200
         fertilizerCostPerAcre: 17850.00,
         herbicideCostPerAcre: 4780.00,
         fungicideCostPerAcre: 3950.00,
@@ -36,8 +36,8 @@ export const POTATO_VARIETIES: CropVariety[] = [
         maturityPeriodDays: 90,
         seedSize1BagsPerAcre: 16,
         seedSize2BagsPerAcre: 20,
-        seedSize1CostPerAcre: 56000.00,   // 16 bags × KSh 3,500 (resilient/higher demand)
-        seedSize2CostPerAcre: 70000.00,   // 20 bags × KSh 3,500
+        seedSize1CostPerAcre: 56000.00,   // 16 bags × KSh 4,500 (resilient/higher demand)
+        seedSize2CostPerAcre: 70000.00,   // 20 bags × KSh 4,200
         fertilizerCostPerAcre: 17850.00,
         herbicideCostPerAcre: 4780.00,
         fungicideCostPerAcre: 3950.00,
@@ -54,8 +54,8 @@ export const POTATO_VARIETIES: CropVariety[] = [
         maturityPeriodDays: 90,
         seedSize1BagsPerAcre: 16,
         seedSize2BagsPerAcre: 20,
-        seedSize1CostPerAcre: 56000.00,   // 16 × KSh 3,500 (KALRO-developed, certified)
-        seedSize2CostPerAcre: 70000.00,   // 20 × KSh 3,500
+        seedSize1CostPerAcre: 56000.00,   // 16 × KSh 4,500 (KALRO-developed, certified)
+        seedSize2CostPerAcre: 70000.00,   // 20 × KSh 4,200
         fertilizerCostPerAcre: 17850.00,
         herbicideCostPerAcre: 4780.00,
         fungicideCostPerAcre: 3950.00,
@@ -91,8 +91,8 @@ export const POTATO_VARIETIES: CropVariety[] = [
         maturityPeriodDays: 110,
         seedSize1BagsPerAcre: 16,
         seedSize2BagsPerAcre: 20,
-        seedSize1CostPerAcre: 64000.00,   // 16 × KSh 4,000
-        seedSize2CostPerAcre: 80000.00,   // 20 × KSh 4,000
+        seedSize1CostPerAcre: 64000.00,   // 16 × KSh 4,500
+        seedSize2CostPerAcre: 80000.00,   // 20 × KSh 4,200
         fertilizerCostPerAcre: 17850.00,
         herbicideCostPerAcre: 4780.00,
         fungicideCostPerAcre: 3950.00,
@@ -109,7 +109,7 @@ export const POTATO_VARIETIES: CropVariety[] = [
         maturityPeriodDays: 110,
         seedSize1BagsPerAcre: 16,
         seedSize2BagsPerAcre: 20,
-        seedSize1CostPerAcre: 56000.00,   // 16 × KSh 3,500
+        seedSize1CostPerAcre: 56000.00,   // 16 × KSh 4,000
         seedSize2CostPerAcre: 70000.00,   // 20 × KSh 3,500
         fertilizerCostPerAcre: 17850.00,
         herbicideCostPerAcre: 4780.00,
@@ -230,32 +230,14 @@ export const POTATO_VARIETIES: CropVariety[] = [
         averageYieldPerAcre: 12000.00     // 15-29T/ha = 6-12T/acre; moderate Kenyan avg ~12T
     },
     {
-        id: "d9e0f1a2-b3c4-5678-2345-789012345678",
-        name: "El Mundo",
-        cropType: "potato",
-        maturityPeriodDays: 120,
-        seedSize1BagsPerAcre: 16,
-        seedSize2BagsPerAcre: 20,
-        seedSize1CostPerAcre: 72000.00,   // 16 × KSh 4,500
-        seedSize2CostPerAcre: 90000.00,   // 20 × KSh 4,500
-        fertilizerCostPerAcre: 20000.00,
-        herbicideCostPerAcre: 5000.00,
-        fungicideCostPerAcre: 4000.00,    // Strong leaf blight resistance
-        insecticideCostPerAcre: 4500.00,  // Ro1 cyst nematode resistant
-        laborCostPerAcre: 25000.00,
-        landPreparationCostPerAcre: 15000.00,
-        miscellaneousCostPerAcre: 6000.00,
-        averageYieldPerAcre: 19000.00     // Very high yield potential; ~19T/acre
-    },
-    {
         id: "e0f1a2b3-c4d5-6789-3456-890123456789",
         name: "Challenger",
         cropType: "potato",
         maturityPeriodDays: 120,
         seedSize1BagsPerAcre: 16,
         seedSize2BagsPerAcre: 20,
-        seedSize1CostPerAcre: 76800.00,   // 16 × KSh 4,800 (premium processing)
-        seedSize2CostPerAcre: 96000.00,   // 20 × KSh 4,800
+        seedSize1CostPerAcre: 76800.00,   // 16 × KSh 4,500 (premium processing)
+        seedSize2CostPerAcre: 96000.00,   // 20 × KSh 4,300
         fertilizerCostPerAcre: 20000.00,
         herbicideCostPerAcre: 5000.00,
         fungicideCostPerAcre: 5500.00,
