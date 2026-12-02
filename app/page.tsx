@@ -360,7 +360,7 @@ export default function LandingPage() {
               />
               <span className="text-xl font-bold text-white">Farm Mall</span>
             </div>
-            <p className="text-gray-400">© 2025 Farm Mall. All rights reserved.</p>
+            <p className="text-gray-400">© 2026 Farm Mall. All rights reserved.</p>
             <div className="mt-6 pt-4 border-t border-gray-700/50">
               <p className="text-xs text-gray-500/70">
                 Version {config.app.version}
