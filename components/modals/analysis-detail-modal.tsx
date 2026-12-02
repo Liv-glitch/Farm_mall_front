@@ -57,6 +57,75 @@ interface AnalysisDetailModalProps {
   record: AnalysisRecord | null
 }
 
+function asStringArray(value: unknown): string[] {
+  const parsed = parseJsonValue(value)
+  if (!Array.isArray(parsed)) return []
+  return parsed
+    .map((item) => {
+      if (typeof item === "string") return item
+      if (Array.isArray(item)) return item.filter(Boolean).join(", ")
+      return item?.description || item?.treatment || item?.name || item?.issue || ""
+    })
+    .filter(Boolean)
+}
+
+function normalizeTreatmentList(value: unknown): string[] {
+  const parsed = parseJsonValue(value)
+  if (Array.isArray(parsed)) return asStringArray(parsed)
+  if (!parsed || typeof parsed !== "object") return []
+
+  const treatment = parsed as any
+  return [
+    ...asStringArray(treatment.immediate),
+    ...asStringArray(treatment.organic),
+    ...asStringArray(treatment.chemical),
+    ...asStringArray(treatment.prevention),
+    ...asStringArray(treatment.preventive),
+    ...asStringArray(treatment.culturalPractices),
+  ]
+}
+
+function parseJsonValue(value: unknown): any {
+  if (typeof value !== "string") return value
+  try {
+    return JSON.parse(value)
+  } catch {
+    return value
+  }
+}
+
+function normalizePlantHealthResult(raw: any) {
+  const data =
+    parseJsonValue(raw?.healthAssessmentResult) ||
+    parseJsonValue(raw?.health_assessment_result) ||
+    raw?.analysis ||
+    parseJsonValue(raw?.result?.healthAssessmentResult) ||
+    parseJsonValue(raw?.result?.health_assessment_result) ||
+    raw?.result ||
+    raw ||
+    {}
+  const rawDiseases = parseJsonValue(data.diseases)
+  const diseases = Array.isArray(rawDiseases)
+    ? rawDiseases.map((disease: any) => ({
+        ...disease,
+        name: disease?.name || disease?.commonName || disease?.diseaseName || "Detected disease",
+        symptoms: asStringArray(disease?.symptoms),
+        treatment: normalizeTreatmentList(disease?.treatment),
+      }))
+    : []
+
+  return {
+    ...data,
+    diseases,
+    recommendations: asStringArray(data.recommendations),
+    preventiveMeasures: asStringArray(data.preventiveMeasures || data.preventive_measures),
+    followUpRecommendations: asStringArray(data.followUpRecommendations || data.follow_up_recommendations),
+    treatmentPriority: asStringArray(
+      data.treatmentPriority || data.treatment_priority || data.treatmentSuggestions || data.treatment_suggestions
+    ),
+  }
+}
+
 export function AnalysisDetailModal({ open, onOpenChange, record }: AnalysisDetailModalProps) {
   if (!record) return null
 
@@ -192,7 +261,7 @@ export function AnalysisDetailModal({ open, onOpenChange, record }: AnalysisDeta
   }
 
   const renderPlantHealthResults = () => {
-    const data = record.result
+    const data = normalizePlantHealthResult(record.result)
 
     return (
       <div className="space-y-6">
@@ -318,6 +387,30 @@ export function AnalysisDetailModal({ open, onOpenChange, record }: AnalysisDeta
                         </div>
                       )}
                     </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* General Recommendations */}
+        {data.recommendations && data.recommendations.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <CheckCircle2 className="h-5 w-5 mr-2 text-green-600" />
+                Recommendations
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {data.recommendations.map((recommendation: string, idx: number) => (
+                  <div key={idx} className="flex items-start p-3 bg-green-50 rounded-lg">
+                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-green-100 text-green-700 text-xs font-bold mr-3 mt-0">
+                      {idx + 1}
+                    </div>
+                    <span className="text-sm text-green-800">{recommendation}</span>
                   </div>
                 ))}
               </div>
@@ -949,7 +1042,7 @@ export function AnalysisDetailModal({ open, onOpenChange, record }: AnalysisDeta
                             <span className="text-lg font-bold text-blue-600">{details.available}</span>
                           )}
                         </div>
-                        <Badge className={getNutrientColor(details.category)} size="sm">
+                        <Badge className={getNutrientColor(details.category)}>
                           {details.category?.replace('_', ' ') || 'Not measured'}
                         </Badge>
                         {details.recommendations && details.recommendations.length > 0 && (
@@ -976,7 +1069,7 @@ export function AnalysisDetailModal({ open, onOpenChange, record }: AnalysisDeta
                         {details.value && (
                           <div className="text-lg font-bold text-amber-600 mt-1">{details.value}</div>
                         )}
-                        <Badge className={getNutrientColor(details.category)} size="sm">
+                        <Badge className={getNutrientColor(details.category)}>
                           {details.category?.replace('_', ' ') || 'Not measured'}
                         </Badge>
                       </div>
@@ -1161,7 +1254,7 @@ export function AnalysisDetailModal({ open, onOpenChange, record }: AnalysisDeta
                   <div key={idx} className="p-4 border rounded-lg hover:bg-green-50 transition-colors">
                     <h5 className="font-medium text-green-800 mb-2">{crop.cropType}</h5>
                     {crop.suitability && (
-                      <Badge className={getNutrientColor(crop.suitability)} size="sm">
+                      <Badge className={getNutrientColor(crop.suitability)}>
                         {crop.suitability} suitability
                       </Badge>
                     )}
@@ -1169,7 +1262,7 @@ export function AnalysisDetailModal({ open, onOpenChange, record }: AnalysisDeta
                       <p className="text-sm text-gray-600 mt-2 line-clamp-2">{crop.notes}</p>
                     )}
                     {crop.expectedYield && (
-                      <p className="text-xs text-green-600 mt-1">Expected: {crop.expectedYield}</p>
+                      <p className="text-xs text-green-600 mt-1">Estimated: {crop.expectedYield}</p>
                     )}
                   </div>
                 ))}
@@ -1396,7 +1489,7 @@ export function AnalysisDetailModal({ open, onOpenChange, record }: AnalysisDeta
                   <div className="text-2xl font-bold text-blue-600">
                     {data.estimatedYield.quantity} {data.estimatedYield.unit || 'kg'}
                   </div>
-                  <p className="text-sm text-gray-600">Expected Yield</p>
+                  <p className="text-sm text-gray-600">Estimated Yield</p>
                 </div>
                 {data.economicProjection?.roi && (
                   <div className="text-center p-4 bg-green-50 rounded-lg">
@@ -1582,7 +1675,7 @@ export function AnalysisDetailModal({ open, onOpenChange, record }: AnalysisDeta
                                 />
                               </div>
                               <div className="absolute top-1 left-1">
-                                <Badge size="sm" className={`text-xs ${img.type === 'uploaded' ? 'bg-blue-600' : 'bg-green-600'}`}>
+                                <Badge className={`text-xs ${img.type === 'uploaded' ? 'bg-blue-600' : 'bg-green-600'}`}>
                                   {img.type === 'uploaded' ? 'Upload' : 'Similar'}
                                 </Badge>
                               </div>

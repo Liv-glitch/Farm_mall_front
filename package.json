@@ -4,12 +4,15 @@
   "private": true,
   "scripts": {
     "build": "node scripts/check-api-url.js && next build",
+    "deploy:package": "bash scripts/package-cpanel.sh",
+    "deploy:package:env": "ENV_FILE=.env.production.local bash scripts/package-cpanel.sh",
     "dev": "next dev",
     "lint": "next lint",
     "start": "node server.js"
   },
   "dependencies": {
     "@emotion/is-prop-valid": "latest",
+    "@googlemaps/js-api-loader": "^2.1.1",
     "@hookform/resolvers": "^3.9.1",
     "@radix-ui/react-accordion": "1.2.2",
     "@radix-ui/react-alert-dialog": "1.1.4",
@@ -59,16 +62,18 @@
     "sonner": "^1.7.1",
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
+    "terra-draw": "^1.31.2",
+    "terra-draw-google-maps-adapter": "^1.6.1",
     "vaul": "^0.9.6",
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@types/node": "^22",
+    "@types/google.maps": "^3.65.2",
+    "@types/node": "22.20.0",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "postcss": "^8.5",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5"
+    "typescript": "5.9.3"
   }
 }
-

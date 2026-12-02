@@ -10,7 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Calculator, TrendingUp, Loader2 } from "lucide-react"
 import { apiClient } from "@/lib/api/client"
 import { toast } from "@/components/ui/use-toast"
-import type { CostCalculationRequest, CostCalculationResponse, CropVariety } from "@/lib/types/calculator"
+import type { CostCalculationRequest, CostCalculationResponse } from "@/lib/types/calculator"
+import type { CropVariety } from "@/lib/types/production"
+import { POTATO_VARIETIES } from "@/lib/data/potato-varieties"
 
 interface CostCalculatorModalProps {
   open: boolean
@@ -44,10 +46,12 @@ export function CostCalculatorModal({ open, onOpenChange }: CostCalculatorModalP
       const varieties = await apiClient.getCropVarieties()
       setCropVarieties(varieties)
     } catch (error: any) {
+      setCropVarieties(POTATO_VARIETIES)
       toast({
-        title: "Error",
-        description: error.message || "Failed to load crop varieties",
-        variant: "destructive",
+        title: "Using saved crop varieties",
+        description: error.message
+          ? `Could not load live crop varieties: ${error.message}`
+          : "Could not load live crop varieties. Using saved potato varieties.",
       })
     } finally {
       setLoadingVarieties(false)
@@ -142,11 +146,17 @@ export function CostCalculatorModal({ open, onOpenChange }: CostCalculatorModalP
                         <SelectValue placeholder="Select crop variety" />
                       </SelectTrigger>
                       <SelectContent>
-                        {cropVarieties.map((variety) => (
-                          <SelectItem key={variety.id} value={variety.id}>
-                            {variety.name} ({variety.cropType})
+                        {cropVarieties.length > 0 ? (
+                          cropVarieties.map((variety) => (
+                            <SelectItem key={variety.id} value={variety.id}>
+                              {variety.name} ({variety.cropType})
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <SelectItem value="no-varieties" disabled>
+                            No varieties available
                           </SelectItem>
-                        ))}
+                        )}
                       </SelectContent>
                     </Select>
                   </div>

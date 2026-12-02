@@ -36,9 +36,7 @@ export function EditCycleModal({ isOpen, onClose, onUpdate, cycle }: EditCycleMo
     actualHarvestDate: cycle.actualHarvestDate ? new Date(cycle.actualHarvestDate).toISOString().split("T")[0] : "",
     status: cycle.status || "active",
     cropStage: cycle.cropStage,
-    expectedYield: cycle.expectedYield || 0,
     actualYield: cycle.actualYield || 0,
-    expectedPricePerKg: cycle.expectedPricePerKg || 0,
     actualPricePerKg: cycle.actualPricePerKg || 0,
   })
 
@@ -56,9 +54,7 @@ export function EditCycleModal({ isOpen, onClose, onUpdate, cycle }: EditCycleMo
       actualHarvestDate: cycle.actualHarvestDate ? new Date(cycle.actualHarvestDate).toISOString().split("T")[0] : "",
       status: cycle.status || "active",
       cropStage: cycle.cropStage,
-      expectedYield: cycle.expectedYield || 0,
       actualYield: cycle.actualYield || 0,
-      expectedPricePerKg: cycle.expectedPricePerKg || 0,
       actualPricePerKg: cycle.actualPricePerKg || 0,
     })
   }, [cycle])
@@ -82,33 +78,8 @@ export function EditCycleModal({ isOpen, onClose, onUpdate, cycle }: EditCycleMo
     setLoadingVarieties(true)
     setVarietiesError(null)
     apiClient.getCropVarieties()
-      .then((response) => {
-        let varieties = []
-        if (Array.isArray(response)) {
-          varieties = response
-        } else if (response?.varieties && Array.isArray(response.varieties)) {
-          varieties = response.varieties
-        } else if (response?.data?.varieties && Array.isArray(response.data.varieties)) {
-          varieties = response.data.varieties
-        }
-        // Process the new per-acre cost fields and parse createdAt
-        const processedVarieties = varieties.map((variety: any) => ({
-          ...variety,
-          seedSize1CostPerAcre: typeof variety.seedSize1CostPerAcre === "string"
-            ? Number.parseFloat(variety.seedSize1CostPerAcre)
-            : variety.seedSize1CostPerAcre,
-          seedSize2CostPerAcre: typeof variety.seedSize2CostPerAcre === "string"
-            ? Number.parseFloat(variety.seedSize2CostPerAcre)
-            : variety.seedSize2CostPerAcre,
-          fertilizerCostPerAcre: typeof variety.fertilizerCostPerAcre === "string"
-            ? Number.parseFloat(variety.fertilizerCostPerAcre)
-            : variety.fertilizerCostPerAcre,
-          averageYieldPerAcre: typeof variety.averageYieldPerAcre === "string"
-            ? Number.parseFloat(variety.averageYieldPerAcre)
-            : variety.averageYieldPerAcre,
-          createdAt: variety.createdAt ? new Date(variety.createdAt) : new Date(),
-        }))
-        setCropVarieties(processedVarieties)
+      .then((varieties) => {
+        setCropVarieties(varieties)
       })
       .catch((error) => {
         setVarietiesError(error.message || "Failed to load crop varieties")
@@ -136,9 +107,7 @@ export function EditCycleModal({ isOpen, onClose, onUpdate, cycle }: EditCycleMo
         if (formData.actualHarvestDate) payload.append("actualHarvestDate", new Date(formData.actualHarvestDate).toISOString())
         payload.append("status", formData.status || "planning")
         if (formData.cropStage) payload.append("cropStage", formData.cropStage)
-        payload.append("expectedYield", formData.expectedYield.toString())
         payload.append("actualYield", formData.actualYield.toString())
-        payload.append("expectedPricePerKg", formData.expectedPricePerKg.toString())
         payload.append("actualPricePerKg", formData.actualPricePerKg.toString())
         payload.append("image", imageFile)
       } else {
@@ -154,9 +123,7 @@ export function EditCycleModal({ isOpen, onClose, onUpdate, cycle }: EditCycleMo
           actualHarvestDate: formData.actualHarvestDate ? new Date(formData.actualHarvestDate).toISOString() : undefined,
           status: formData.status || "planning",
           cropStage: formData.cropStage,
-          expectedYield: formData.expectedYield,
           actualYield: formData.actualYield,
-          expectedPricePerKg: formData.expectedPricePerKg,
           actualPricePerKg: formData.actualPricePerKg
         }
       }
@@ -169,7 +136,7 @@ export function EditCycleModal({ isOpen, onClose, onUpdate, cycle }: EditCycleMo
 
       toast({
         title: "Crop tracker record updated",
-        description: "The crop tracker record has been successfully updated",
+        description: "The production cycle has been successfully updated",
       })
     } catch (error: any) {
       toast({
@@ -186,9 +153,9 @@ export function EditCycleModal({ isOpen, onClose, onUpdate, cycle }: EditCycleMo
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Edit Crop Tracker record</DialogTitle>
+          <DialogTitle>Edit Production Cycle</DialogTitle>
           <DialogDescription>
-            Update the details of your crop tracker record.
+            Update the details of your production cycle.
           </DialogDescription>
         </DialogHeader>
 
@@ -327,7 +294,7 @@ export function EditCycleModal({ isOpen, onClose, onUpdate, cycle }: EditCycleMo
               <Label htmlFor="estimatedHarvestDate">
                 Estimated Harvest Date
                 {selectedVariety?.maturityPeriodDays && (
-                  <span className="text-xs text-gray-500 ml-1">
+                  <span className="text-xs text-muted-foreground ml-1">
                     (Based on {selectedVariety.maturityPeriodDays} days maturity period)
                   </span>
                 )}
@@ -354,29 +321,6 @@ export function EditCycleModal({ isOpen, onClose, onUpdate, cycle }: EditCycleMo
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="expectedYield">Expected Yield (kg)</Label>
-              <Input
-                id="expectedYield"
-                type="number"
-                value={formData.expectedYield}
-                onChange={(e) => setFormData((prev) => ({ ...prev, expectedYield: Number(e.target.value) }))}
-                placeholder="8000"
-              />
-            </div>
-            <div>
-              <Label htmlFor="expectedPricePerKg">Expected Price per Kg (KSh)</Label>
-              <Input
-                id="expectedPricePerKg"
-                type="number"
-                value={formData.expectedPricePerKg}
-                onChange={(e) => setFormData((prev) => ({ ...prev, expectedPricePerKg: Number(e.target.value) }))}
-                placeholder="45"
-              />
-            </div>
-          </div>
-
           {formData.status === "harvested" && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -402,40 +346,36 @@ export function EditCycleModal({ isOpen, onClose, onUpdate, cycle }: EditCycleMo
             </div>
           )}
 
-          {/* Summary */}
-          <div className="p-4 bg-gray-50 rounded-lg space-y-2">
-            <h4 className="font-medium">Financial Summary</h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-              <div>
-                <span className="text-gray-600">Expected Revenue:</span>
-                <div className="font-medium">
-                  KSh {(formData.expectedYield * formData.expectedPricePerKg).toLocaleString()}
+          {formData.status === "harvested" && formData.actualYield > 0 && formData.actualPricePerKg > 0 && (
+            <div className="space-y-2 rounded-2xl bg-primary-50 p-4">
+              <h4 className="font-extrabold text-primary-900">Harvest Summary</h4>
+              <div className="text-sm">
+                <span className="text-muted-foreground">Actual Revenue:</span>
+                <div className="font-extrabold text-primary-900">
+                  KSh {(formData.actualYield * formData.actualPricePerKg).toLocaleString()}
                 </div>
               </div>
-              {formData.status === "harvested" && formData.actualYield > 0 && formData.actualPricePerKg > 0 && (
-                <div>
-                  <span className="text-gray-600">Actual Revenue:</span>
-                  <div className="font-medium">
-                    KSh {(formData.actualYield * formData.actualPricePerKg).toLocaleString()}
-                  </div>
-                </div>
-              )}
             </div>
-          </div>
+          )}
 
           {/* Show image preview if available and type allows */}
           {('imageUrl' in cycle) && (cycle as any).imageUrl && (
             <div className="mb-2">
-              <img src={(cycle as any).imageUrl} alt="Crop tracker record" className="rounded w-full max-h-48 object-cover" />
+              <img src={(cycle as any).imageUrl} alt="Farm preparation record" className="w-full max-h-48 rounded-2xl object-cover shadow-card" />
             </div>
           )}
-          <input type="file" accept="image/*" onChange={e => setImageFile(e.target.files?.[0] || null)} />
+          <input
+            type="file"
+            accept="image/*"
+            onChange={e => setImageFile(e.target.files?.[0] || null)}
+            className="block w-full rounded-xl bg-white p-3 text-sm shadow-soft file:mr-4 file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-bold file:text-white"
+          />
 
           <div className="flex justify-end space-x-3">
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={loading} className="bg-sage-700 hover:bg-sage-800">
+            <Button type="submit" disabled={loading}>
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

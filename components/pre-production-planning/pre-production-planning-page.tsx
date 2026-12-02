@@ -1,18 +1,45 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
-import { Loader2, Plus, MapPin, CalendarDays, ListChecks, Calculator, Sprout } from "lucide-react"
+import { Loader2, Plus, MapPin, CalendarDays, ListChecks, Calculator, Sprout, Trash2 } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
 import { apiClient } from "@/lib/api/client"
 import type { PreproductionPlan } from "@/lib/types/preproduction"
 import { NewPlanModal } from "./new-plan-modal"
 import { DashboardCostCalculator } from "./dashboard-cost-calculator"
+
+const planCardPalette = [
+  {
+    card: "bg-primary-50",
+    panel: "bg-primary-100 text-primary-900",
+    icon: "bg-white/75 text-primary-700",
+    badge: "bg-white/80 text-primary-900 hover:bg-white/80",
+  },
+  {
+    card: "bg-maize-50",
+    panel: "bg-maize-100 text-secondary-900",
+    icon: "bg-white/75 text-secondary-700",
+    badge: "bg-white/80 text-secondary-900 hover:bg-white/80",
+  },
+  {
+    card: "bg-emerald-50",
+    panel: "bg-emerald-100 text-emerald-950",
+    icon: "bg-white/75 text-emerald-700",
+    badge: "bg-white/80 text-emerald-950 hover:bg-white/80",
+  },
+  {
+    card: "bg-sky-50",
+    panel: "bg-sky-100 text-sky-950",
+    icon: "bg-white/75 text-sky-700",
+    badge: "bg-white/80 text-sky-950 hover:bg-white/80",
+  },
+]
 
 function formatShortDate(value: string | null): string {
   if (!value) return "—"
@@ -23,9 +50,11 @@ function formatShortDate(value: string | null): string {
 
 export function PreproductionPlanningPage() {
   const { toast } = useToast()
+  const router = useRouter()
   const [plans, setPlans] = useState<PreproductionPlan[]>([])
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
+  const [deletingPlanId, setDeletingPlanId] = useState<string | null>(null)
 
   const loadPlans = async () => {
     setLoading(true)
@@ -54,12 +83,38 @@ export function PreproductionPlanningPage() {
     loadPlans()
   }
 
+  const handleDeletePlan = async (plan: PreproductionPlan) => {
+    const confirmed = window.confirm(`Delete "${plan.name}"? This will remove its preparation checklist.`)
+    if (!confirmed) return
+
+    const previousPlans = plans
+    setDeletingPlanId(plan.id)
+    setPlans((current) => current.filter((item) => item.id !== plan.id))
+
+    try {
+      await apiClient.deletePreproductionPlan(plan.id)
+      toast({
+        title: "Plan deleted",
+        description: `${plan.name} was removed.`,
+      })
+    } catch (error: any) {
+      setPlans(previousPlans)
+      toast({
+        title: "Could not delete plan",
+        description: error?.message || "Please try again.",
+        variant: "destructive",
+      })
+    } finally {
+      setDeletingPlanId(null)
+    }
+  }
+
   return (
-    <div className="space-y-6">
+    <div className="page-shell">
       {/* Heading */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-agri-900">Farm Preparations</h1>
-        <p className="text-muted-foreground mt-1 max-w-2xl">
+        <h1 className="page-title">Farm Preparations</h1>
+        <p className="page-subtitle">
           A clear checklist of everything to do before planting day — from picking the field to placing the first
           tuber in the ground.
         </p>
@@ -79,10 +134,10 @@ export function PreproductionPlanningPage() {
         <TabsContent value="plans" className="mt-6 space-y-5">
           <div className="flex items-start sm:items-center justify-between gap-3 flex-col sm:flex-row">
             <div>
-              <h2 className="text-lg font-semibold text-agri-900">Your plans</h2>
+              <h2 className="text-lg font-extrabold text-primary-900">Your plans</h2>
               <p className="text-sm text-muted-foreground">Create one plan per field or planting season.</p>
             </div>
-            <Button onClick={() => setModalOpen(true)} className="bg-agri-600 hover:bg-agri-700 w-full sm:w-auto">
+            <Button onClick={() => setModalOpen(true)} className="w-full sm:w-auto">
               <Plus className="mr-1.5 h-4 w-4" /> New plan
             </Button>
           </div>
@@ -92,65 +147,105 @@ export function PreproductionPlanningPage() {
               <Loader2 className="h-6 w-6 animate-spin mr-2" /> Loading plans…
             </div>
           ) : plans.length === 0 ? (
-            <Card className="border-dashed border-2 border-agri-200 bg-agri-50/40">
+            <Card className="border-0 bg-primary-50">
               <CardContent className="flex flex-col items-center text-center py-14 px-6">
-                <div className="h-14 w-14 rounded-full bg-agri-100 flex items-center justify-center mb-4">
-                  <Sprout className="h-7 w-7 text-agri-600" />
+                <div className="h-14 w-14 rounded-full bg-primary-100 flex items-center justify-center mb-4">
+                  <Sprout className="h-7 w-7 text-primary-700" />
                 </div>
-                <h3 className="font-semibold text-agri-900">No plans yet</h3>
+                <h3 className="font-extrabold text-primary-900">No plans yet</h3>
                 <p className="text-sm text-muted-foreground mt-1 mb-5 max-w-xs">
                   Set up your first farm preparation checklist to get step-by-step guidance before planting.
                 </p>
-                <Button onClick={() => setModalOpen(true)} className="bg-agri-600 hover:bg-agri-700">
+                <Button onClick={() => setModalOpen(true)}>
                   Create your first plan
                 </Button>
               </CardContent>
             </Card>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {plans.map((plan) => (
-                <Link key={plan.id} href={`/dashboard/pre-production-planning/${plan.id}`} className="group">
-                  <Card className="h-full border border-agri-100 hover:border-agri-300 hover:shadow-md transition-all">
-                    <CardContent className="p-5 space-y-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className="h-9 w-9 shrink-0 rounded-lg bg-agri-100 flex items-center justify-center">
-                            <Sprout className="h-5 w-5 text-agri-600" />
-                          </div>
-                          <h3 className="font-semibold text-agri-900 truncate group-hover:text-agri-700">
-                            {plan.name}
-                          </h3>
+              {plans.map((plan, index) => {
+                const palette = planCardPalette[index % planCardPalette.length]
+
+                return (
+                  <Card
+                    key={plan.id}
+                    role="link"
+                    tabIndex={0}
+                    onClick={() => router.push(`/dashboard/pre-production-planning/${plan.id}`)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault()
+                        router.push(`/dashboard/pre-production-planning/${plan.id}`)
+                      }
+                    }}
+                    className={`group relative h-full cursor-pointer overflow-hidden border-0 transition-all hover:-translate-y-1 hover:shadow-card focus:outline-none focus:ring-2 focus:ring-primary-600 focus:ring-offset-2 ${palette.card}`}
+                  >
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      disabled={deletingPlanId === plan.id}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        void handleDeletePlan(plan)
+                      }}
+                      onKeyDown={(event) => {
+                        event.stopPropagation()
+                      }}
+                      className="absolute right-5 top-5 z-10 h-9 w-9 rounded-full bg-white/90 text-muted-foreground shadow-sm hover:bg-red-50 hover:text-red-700"
+                      aria-label={`Delete ${plan.name}`}
+                    >
+                      {deletingPlanId === plan.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
+                    </Button>
+                      <div className={`m-3 mb-0 flex min-h-28 items-end justify-between rounded-2xl p-4 ${palette.panel}`}>
+                        <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${palette.icon}`}>
+                          <Sprout className="h-6 w-6" />
                         </div>
-                        <Badge variant="secondary" className="bg-agri-100 text-agri-700 hover:bg-agri-100 shrink-0">
+                        <Badge className={palette.badge}>
                           {plan.potatoVariety}
                         </Badge>
                       </div>
+                      <CardContent className="p-5 space-y-4">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <div className="h-10 w-10 shrink-0 rounded-2xl bg-primary-100 flex items-center justify-center">
+                              <Sprout className="h-5 w-5 text-primary-700" />
+                            </div>
+                            <h3 className="font-extrabold text-primary-900 truncate group-hover:text-primary-700">
+                              {plan.name}
+                            </h3>
+                          </div>
+                        </div>
 
-                      <div className="space-y-1.5 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-1.5">
-                          <MapPin className="h-3.5 w-3.5" /> <span className="truncate">{plan.location}</span>
+                        <div className="space-y-1.5 text-sm text-muted-foreground">
+                          <div className="flex items-center gap-1.5">
+                            <MapPin className="h-3.5 w-3.5" /> <span className="truncate">{plan.location}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <CalendarDays className="h-3.5 w-3.5" /> Plant by {formatShortDate(plan.plantingDate)}
+                          </div>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          <CalendarDays className="h-3.5 w-3.5" /> Plant by {formatShortDate(plan.plantingDate)}
-                        </div>
-                      </div>
 
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs font-medium">
-                          <span className="text-agri-700">{plan.completedSteps} of {plan.totalSteps} completed</span>
-                          {plan.status === "completed" && (
-                            <span className="text-agri-600">Done</span>
-                          )}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between text-xs font-medium">
+                            <span className="text-primary-700">{plan.completedTasks} of {plan.totalTasks} tasks completed</span>
+                            {plan.status === "completed" && (
+                              <span className="text-primary-700">Done</span>
+                            )}
+                          </div>
+                          <Progress
+                            value={plan.totalTasks ? (plan.completedTasks / plan.totalTasks) * 100 : 0}
+                            className="h-2"
+                          />
                         </div>
-                        <Progress
-                          value={plan.totalSteps ? (plan.completedSteps / plan.totalSteps) * 100 : 0}
-                          className="h-2"
-                        />
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
+                      </CardContent>
+                    </Card>
+                )
+              })}
             </div>
           )}
         </TabsContent>

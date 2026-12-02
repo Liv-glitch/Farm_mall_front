@@ -11,6 +11,7 @@ import { Target, TrendingUp, Calculator, Loader2 } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
 import { apiClient } from "@/lib/api/client"
 import type { CropVariety } from "@/lib/types/production"
+import { POTATO_VARIETIES } from "@/lib/data/potato-varieties"
 
 interface InvestmentCalculatorModalProps {
   open: boolean
@@ -47,21 +48,15 @@ export function InvestmentCalculatorModal({ open, onOpenChange }: InvestmentCalc
   const loadCropVarieties = async () => {
     try {
       setLoadingVarieties(true)
-      const response = await apiClient.getCropVarieties()
-      let varieties = []
-      if (Array.isArray(response)) {
-        varieties = response
-      } else if (response?.varieties && Array.isArray(response.varieties)) {
-        varieties = response.varieties
-      } else if (response?.data?.varieties && Array.isArray(response.data.varieties)) {
-        varieties = response.data.varieties
-      }
+      const varieties = await apiClient.getCropVarieties()
       setCropVarieties(varieties)
     } catch (error: any) {
+      setCropVarieties(POTATO_VARIETIES)
       toast({
-        title: "Error",
-        description: error.message || "Failed to load crop varieties",
-        variant: "destructive",
+        title: "Using saved crop varieties",
+        description: error.message
+          ? `Could not load live crop varieties: ${error.message}`
+          : "Could not load live crop varieties. Using saved potato varieties.",
       })
     } finally {
       setLoadingVarieties(false)
@@ -205,11 +200,17 @@ export function InvestmentCalculatorModal({ open, onOpenChange }: InvestmentCalc
                         <SelectValue placeholder="Select crop variety" />
                       </SelectTrigger>
                       <SelectContent>
-                        {cropVarieties.map((variety) => (
-                          <SelectItem key={variety.id} value={variety.id}>
-                            {variety.name} ({variety.cropType})
+                        {cropVarieties.length > 0 ? (
+                          cropVarieties.map((variety) => (
+                            <SelectItem key={variety.id} value={variety.id}>
+                              {variety.name} ({variety.cropType})
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <SelectItem value="no-varieties" disabled>
+                            No varieties available
                           </SelectItem>
-                        ))}
+                        )}
                       </SelectContent>
                     </Select>
                   </div>
@@ -293,7 +294,7 @@ export function InvestmentCalculatorModal({ open, onOpenChange }: InvestmentCalc
                       <div className="text-2xl font-bold text-green-700">
                         {result.roi.toFixed(0)}%
                       </div>
-                      <div className="text-xs text-gray-600">Expected ROI</div>
+                      <div className="text-xs text-gray-600">Estimated ROI</div>
                     </div>
                     <div className="text-center p-4 bg-purple-50 rounded-lg">
                       <div className="text-2xl font-bold text-purple-700">
@@ -326,7 +327,7 @@ export function InvestmentCalculatorModal({ open, onOpenChange }: InvestmentCalc
                     </div>
 
                     <div className="flex justify-between p-3 bg-emerald-50 rounded-lg">
-                      <span className="font-medium">Expected Profit</span>
+                      <span className="font-medium">Estimated Profit</span>
                       <div className={`font-semibold ${result.profitMargin > 0 ? 'text-green-700' : 'text-red-700'}`}>
                         KSh {result.profitMargin.toLocaleString()}
                       </div>
