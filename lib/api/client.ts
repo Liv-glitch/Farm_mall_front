@@ -350,6 +350,22 @@ class ApiClient {
     }
   }
 
+  async forgotPassword(email: string): Promise<any> {
+    return this.request({
+      method: "POST",
+      url: "/auth/forgot-password",
+      data: { email },
+    })
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<any> {
+    return this.request({
+      method: "POST",
+      url: "/auth/reset-password",
+      data: { token, newPassword },
+    })
+  }
+
   async verifyOtp(email: string, otp: string): Promise<any> {
     return this.request({
       method: "POST",
